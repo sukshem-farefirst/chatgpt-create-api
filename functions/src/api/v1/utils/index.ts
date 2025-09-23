@@ -1,0 +1,23 @@
+import { Router } from "express";
+import missingCityImageRoute from "./missing-city-images";
+import addWishListItemRoute from "./wishlist";
+import countryImageRoute from "./country-images";
+import currencyConversionRoute from "./currency-conversion";
+import initAppRoute from "./initApp";
+import airportsRoute from "./airports-iata";
+import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+
+const registerUtilsRouter = (secrets: RuntimeSecrets) => {
+  const router = Router();
+
+  missingCityImageRoute(router, secrets);
+  addWishListItemRoute(router, secrets);
+  countryImageRoute(router);
+  initAppRoute(router, secrets);
+  currencyConversionRoute(router, secrets);
+  airportsRoute(router, secrets);
+
+  return router;
+};
+
+export default registerUtilsRouter;
