@@ -4,10 +4,13 @@ interface BaseUrls {
   travelpayout: string;
 }
 
-const BASE_URLS: BaseUrls = {
+export const BASE_URLS: BaseUrls = {
   skyscanner: "https://partners.api.skyscanner.net/apiservices/v3",
   skyscannerV1: "https://partners.api.skyscanner.net/apiservices/v1",
   travelpayout: "https://api.travelpayouts.com/v1",
 };
 
-export default BASE_URLS;
+export const HEADERS = {
+  SKYSCANNER_API_KEY: "x-api-key"
+};
+

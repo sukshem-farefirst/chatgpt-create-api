@@ -1,18 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-
-const allowedOrigins: string[] = [
-  "https://super.staging.net.in",
-  "https://super.farefirst.com",
-  "https://www.super.staging.net.in",
-  "https://www.farefirst.com",
-  "https://staging.net.in",
-  "https://farefirst.com",
-  "https://www.staging.net.in",
-  "https://www.farefirst.com",
-  "https://farefirst-debug.firebaseapp.com",
-  "https://www.farefirst-debug.firebaseapp.com",
-  "http://localhost:5000",
-];
+import allowedOrigins from "../config/cors";
+import * as logger from "firebase-functions/logger";
 
 const validateApiKey = (expectedKeyParam: string) => {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -27,7 +15,16 @@ const validateApiKey = (expectedKeyParam: string) => {
       return next();
     }
 
-    res.status(401).json({ error: "Unauthorized: Invalid API key or origin" });
+    logger.warn("Unauthorized request blocked", {
+      origin,
+      path: req.originalUrl,
+      ip: req.ip,
+    });
+
+    res.status(401).json({
+      code: 401,
+      message: "Unauthorized: Invalid API key or origin",
+    });
   };
 };
 

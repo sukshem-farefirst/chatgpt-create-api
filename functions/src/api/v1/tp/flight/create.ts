@@ -3,7 +3,7 @@ import axios, { AxiosError } from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
 import generateSignature from "../../../../utils/generateSignature";
 import parseSafeJsonBody from "../../../../utils/parseSafeJsonBody";
-import BASE_URLS from "../../../../config/constants";
+import {BASE_URLS} from "../../../../config/constants";
 import logApiError from "../../../../utils/logError";
 import flightSearch from "../../../../data/tp/flightSearch.json";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";

@@ -1,17 +1,26 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import BASE_URLS from "../../../../config/constants";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import logApiError from "../../../../utils/logError";
-import hotelAutosuggestStatic from "../../../../data/ss/autosuggest/hotels-autosuggest.json";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+
+let hotelAutosuggestStatic: any;
 
 const setupHotelsRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.post(
     "/v3/autosuggest/hotels",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, next: NextFunction) => {
-      const useLiveData = req.query.live !== "false";
+    async (req: Request, res: Response) => {
+      const useLiveData = req.query.live === "true";
+
+      if (!secrets.skyscannerApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing Skyscanner API key in secrets",
+        });
+        return;
+      }
 
       if (useLiveData) {
         try {
@@ -20,23 +29,41 @@ const setupHotelsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             req.body,
             {
               headers: {
-                "x-api-key": secrets.skyscannerApiKey,
+                [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
               },
             }
           );
 
           res.status(response.status).json(response.data);
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Skyscanner Autosuggest hotels error:");
+        } catch (err: unknown) {
+          logApiError(err, req, "Skyscanner Autosuggest carHire error:");
 
-          const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          res.status(status).json(data);
+          if (axios.isAxiosError(err)) {
+            const status = err.response?.status || 500;
+            res.status(status).json({
+              code: status,
+              message: err.message,
+              details: err.response?.data,
+            });
+          } else {
+            res.status(500).json({
+              code: 500,
+              message: "Unexpected error",
+            });
+          }
         }
       } else {
-        res.status(200).json(hotelAutosuggestStatic);
+        try {
+          if (!hotelAutosuggestStatic) {
+            hotelAutosuggestStatic = require("../../../../data/ss/autosuggest/hotels-autosuggest.json");
+          }
+          res.status(200).json(hotelAutosuggestStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load car-autosuggest static data",
+          });
+        }
       }
     }
   );

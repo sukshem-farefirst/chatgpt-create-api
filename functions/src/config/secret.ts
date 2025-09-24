@@ -1,6 +1,5 @@
 import { defineSecret } from "firebase-functions/params";
 
-// Define a TypeScript interface for type safety using the return type of defineSecret
 export interface Secrets {
   skyscannerApiKey: ReturnType<typeof defineSecret>;
   internalProxyApiKey: ReturnType<typeof defineSecret>;

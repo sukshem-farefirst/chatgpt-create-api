@@ -2,34 +2,17 @@ import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import bodyParser from "body-parser";
 
-// Import your routers
 import registerSsRouter from "./api/v1/ss";
 import registerTpRouter from "./api/v1/tp";
 import registerVisaRoutes from "./api/v1/visa";
 import registerUserRouter from "./api/v1/users";
 import registerMarketingUserRouter from "./api/v1/marketing-data";
 import registerUtilsRouter from "./api/v1/utils";
-
-// Import the runtime secrets interface
 import { RuntimeSecrets } from "./config/getRuntimeSecrets";
+import allowedOrigins from "./config/cors";
 
 function createExpressApp(secrets: RuntimeSecrets) {
   const app = express();
-
-  // Allowed origins for CORS
-  const allowedOrigins = [
-    "https://super.staging.net.in",
-    "https://super.farefirst.com",
-    "https://www.super.staging.net.in",
-    "https://www.farefirst.com",
-    "https://staging.net.in",
-    "https://farefirst.com",
-    "https://www.staging.net.in",
-    "https://www.farefirst.com",
-    "https://farefirst-debug.firebaseapp.com",
-    "https://www.farefirst-debug.firebaseapp.com",
-    "http://localhost:5000",
-  ];
 
   // CORS middleware
   const corsOptions = {

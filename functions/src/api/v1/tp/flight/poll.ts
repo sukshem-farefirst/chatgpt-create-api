@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import axios, { AxiosError } from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import BASE_URLS from "../../../../config/constants";
+import {BASE_URLS} from "../../../../config/constants";
 import logApiError from "../../../../utils/logError";
 import flightSearchResult from "../../../../data/tp/flightSearchResults.json";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
