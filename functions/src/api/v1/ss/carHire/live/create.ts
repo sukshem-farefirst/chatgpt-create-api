@@ -7,7 +7,10 @@ import logApiError from "../../../../../utils/logError";
 import carHireCreateStatic from "../../../../../data/ss/carHire/live/create.json";
 import { RuntimeSecrets } from "../../../../../config/getRuntimeSecrets";
 
-const setupCarHireCreateRoute = (router: Router, secrets: RuntimeSecrets): void => {
+const setupCarHireCreateRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v1/carhire/live/search/create",
     validateApiKey(secrets.internalProxyApiKey),
@@ -33,7 +36,9 @@ const setupCarHireCreateRoute = (router: Router, secrets: RuntimeSecrets): void 
           logApiError(err, req, "Skyscanner carhire live create error:");
 
           const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
+          const data = axiosErr.response?.data || {
+            error: axiosErr.message || "Unknown error",
+          };
 
           res.status(status).json(data);
         }

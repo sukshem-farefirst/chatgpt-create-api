@@ -6,7 +6,10 @@ import logApiError from "../../../../../utils/logError";
 import carHirePollStatic from "../../../../../data/ss/carHire/live/poll.json";
 import { RuntimeSecrets } from "../../../../../config/getRuntimeSecrets";
 
-const setupCarHirePollRoute = (router: Router, secrets: RuntimeSecrets): void => {
+const setupCarHirePollRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v1/carhire/live/search/poll/:poll",
     validateApiKey(secrets.internalProxyApiKey),
@@ -29,7 +32,9 @@ const setupCarHirePollRoute = (router: Router, secrets: RuntimeSecrets): void =>
           logApiError(err, req, "Skyscanner carhire live poll error:");
 
           const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
+          const data = axiosErr.response?.data || {
+            error: axiosErr.message || "Unknown error",
+          };
 
           res.status(status).json(data);
         }

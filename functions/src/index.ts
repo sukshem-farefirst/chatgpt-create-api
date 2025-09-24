@@ -1,13 +1,13 @@
 import { onRequest } from "firebase-functions/v2/https";
 import secrets from "./config/secret";
-import createExpressApp from "./app";
 import getRuntimeSecrets from "./config/getRuntimeSecrets";
+import createExpressApp from "./app";
 
 let app: ReturnType<typeof createExpressApp> | undefined;
 
 import { Request, Response } from "express";
 
-export const ffSuperFunApi = onRequest(
+export const ffFunApi = onRequest(
   {
     memory: "512MiB",
     cpu: 0.5,

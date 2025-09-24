@@ -47,9 +47,9 @@ function flattenValuesInOrder(data: GenericObject): string[] {
  * Generates an MD5 signature string using a private token and data object
  */
 function generateSignature(data: GenericObject, privateToken: string): string {
-  const flattenedValues = flattenValuesInOrder(data);  
-  const joinedString = [privateToken, ...flattenedValues].join(":");  
-  const hash = crypto.createHash("md5").update(joinedString).digest("hex");  
+  const flattenedValues = flattenValuesInOrder(data);
+  const joinedString = [privateToken, ...flattenedValues].join(":");
+  const hash = crypto.createHash("md5").update(joinedString).digest("hex");
   return hash;
 }
 
