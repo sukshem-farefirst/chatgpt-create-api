@@ -1,38 +1,56 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import currencyStatic from "../../../../data/ss/culture/currencies.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
+import { handleApiError } from "../../../../utils/handleApiError";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
 
-const setupCurrenciesRoute = (router: Router, secrets: RuntimeSecrets): void => {
+let currencyStatic: Record<string, any> | null = null;
+const setupCurrenciesRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.get(
     "/v3/culture/currencies",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, next: NextFunction) => {
-      const useLiveData = req.query.live !== "false";
+    async (req: Request, res: Response) => {
+      const useLiveData = req.query.live === "true";
+
+      if (!secrets.skyscannerApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing Skyscanner API key in secrets",
+        });
+        return;
+      }
 
       if (useLiveData) {
         try {
-          const response = await axios.get(`${BASE_URLS.skyscanner}/culture/currencies`, {
-            headers: {
-              "x-api-key": secrets.skyscannerApiKey,
-            },
-          });
+          const response = await axios.get(
+            `${BASE_URLS.skyscanner}/culture/currencies`,
+            {
+              headers: {
+                [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
+              },
+            }
+          );
 
           res.status(response.status).json(response.data);
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Skyscanner culture currencies error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          res.status(status).json(data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "Skyscanner Currency Api error:");
         }
       } else {
-        res.status(200).json(currencyStatic);
+        try {
+          if (!currencyStatic) {
+            currencyStatic = require("../../../../data/ss/culture/currencies.json");
+          }
+          res.status(200).json(currencyStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load currency static data",
+          });
+        }
       }
     }
   );

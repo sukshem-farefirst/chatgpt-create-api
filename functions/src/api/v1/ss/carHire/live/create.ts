@@ -1,11 +1,12 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../../utils/validateApiKey";
 import parseSafeJsonBody from "../../../../../utils/parseSafeJsonBody";
-import {BASE_URLS} from "../../../../../config/constants";
+import { BASE_URLS, HEADERS } from "../../../../../config/constants";
 import logApiError from "../../../../../utils/logError";
-import carHireCreateStatic from "../../../../../data/ss/carHire/live/create.json";
 import { RuntimeSecrets } from "../../../../../config/getRuntimeSecrets";
+
+let carHireCreateStatic: Record<string, any> | null = null;
 
 const setupCarHireCreateRoute = (
   router: Router,
@@ -14,9 +15,17 @@ const setupCarHireCreateRoute = (
   router.post(
     "/v1/carhire/live/search/create",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, next: NextFunction) => {
+    async (req: Request, res: Response) => {
       const requestBody = parseSafeJsonBody(req.body);
-      const useLiveData = req.query.live !== "false";
+      const useLiveData = req.query.live === "true";
+
+      if (!secrets.skyscannerApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing Skyscanner API key in secrets",
+        });
+        return;
+      }
 
       if (useLiveData) {
         try {
@@ -25,25 +34,41 @@ const setupCarHireCreateRoute = (
             requestBody,
             {
               headers: {
-                "x-api-key": secrets.skyscannerApiKey,
+                [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
               },
             }
           );
 
           res.status(response.status).json(response.data);
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Skyscanner carhire live create error:");
+        } catch (err: unknown) {
+          logApiError(err, req, "Skyscanner carHire create Api error:");
 
-          const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || {
-            error: axiosErr.message || "Unknown error",
-          };
-
-          res.status(status).json(data);
+          if (axios.isAxiosError(err)) {
+            const status = err.response?.status || 500;
+            res.status(status).json({
+              code: status,
+              message: err.message,
+              details: err.response?.data,
+            });
+          } else {
+            res.status(500).json({
+              code: 500,
+              message: "Unexpected error",
+            });
+          }
         }
       } else {
-        res.status(200).json(carHireCreateStatic);
+        try {
+          if (!carHireCreateStatic) {
+            carHireCreateStatic = require("../../../../../data/ss/carHire/live/create.json");
+          }
+          res.status(200).json(carHireCreateStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load car create static data",
+          });
+        }
       }
     }
   );
