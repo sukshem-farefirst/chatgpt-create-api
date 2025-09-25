@@ -1,17 +1,20 @@
 import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import buyUrl from "../../../../data/tp/buyUrl.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../utils/handleApiError";
 
-const setupTpFlightBuyUrlRoute = (router: Router, secrets: RuntimeSecrets): void => {
+let buyUrlStatic: Record<string, any> | null = null;
+const setupTpFlightBuyUrlRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v1/flight_search/:uuid/clicks/:termsUrl.json",
     validateApiKey(secrets.internalProxyApiKey),
     async (req: Request, res: Response, _next: NextFunction) => {
-      const useLiveData = req.query.live !== "false";
+      const useLiveData = req.query.live === "true";
 
       if (useLiveData) {
         try {
@@ -22,24 +25,27 @@ const setupTpFlightBuyUrlRoute = (router: Router, secrets: RuntimeSecrets): void
 
           const response = await axios.post(url, null, {
             headers: {
-              "x-api-key": secrets.travelpayoutApiKey,
+              [HEADERS.TRAVELPAYOUTS_API_KEY]: secrets.travelpayoutApiKey,
               "User-Agent": "FareFirst/1.0.0",
             },
           });
 
-          return res.status(response.status).json(response.data); // <-- add return
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Travelpayout BuyURL error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data =
-            axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          return res.status(status).json(data); // <-- add return
+          res.status(response.status).json(response.data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "Travelpayout BuyURL error:");
         }
       } else {
-        return res.status(200).json(buyUrl); // <-- already returns
+        try {
+          if (!buyUrlStatic) {
+            buyUrlStatic = require("../../../../data/tp/buyUrl.json");
+          }
+          res.status(200).json(buyUrlStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to buy url static data",
+          });
+        }
       }
     }
   );

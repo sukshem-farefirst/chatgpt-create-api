@@ -8,33 +8,37 @@ interface Airport {
   name: string;
   city: string;
   country: string;
-  [key: string]: any; // In case there are extra fields
+  [key: string]: any;
+}
+
+// Load airport data once at startup
+const airportsDataPath = path.join(
+  __dirname,
+  "../../../data/airport/airport-details.json"
+);
+
+let airportsCache: Record<string, Airport> = {};
+
+try {
+  const fileContent = fs.readFileSync(airportsDataPath, "utf-8");
+  airportsCache = JSON.parse(fileContent) as Record<string, Airport>;
+} catch (err) {
+  console.error("Failed to load airport data at startup:", err);
 }
 
 const airportsRoute = (router: Router, secrets: RuntimeSecrets): void => {
-  const airportsDataPath = path.join(__dirname, "../../../data/airport/airport-details.json");
-  const airports: Record<string, Airport> = JSON.parse(fs.readFileSync(airportsDataPath, "utf-8"));
-
   router.get(
     "/airports/by_iata/:iata",
     validateApiKey(secrets.internalProxyApiKey),
-    (req: Request, res: Response, _next: NextFunction) => {
+    (req: Request, res: Response, _next: NextFunction): void => {
       const { iata } = req.params;
+      const airport = airportsCache[iata.toUpperCase()]; // Case-insensitive lookup
 
-      try {
-        const airport = airports[iata];
-
-        if (airport) {
-          res.status(200).json(airport);
-        } else {
-          res.status(404).json({
-            message: `Can't find airport with code ${iata}`,
-          });
-        }
-      } catch (error: any) {
-        console.error("Error fetching airport:", error);
-        res.status(500).json({
-          message: "Internal server error while fetching airport",
+      if (airport) {
+        res.status(200).json(airport);
+      } else {
+        res.status(404).json({
+          message: `Cannot find airport with IATA code "${iata}"`,
         });
       }
     }

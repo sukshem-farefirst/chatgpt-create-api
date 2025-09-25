@@ -6,6 +6,7 @@ import { handleApiError } from "../../../../utils/handleApiError";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
 
 let currencyStatic: Record<string, any> | null = null;
+
 const setupCurrenciesRoute = (
   router: Router,
   secrets: RuntimeSecrets

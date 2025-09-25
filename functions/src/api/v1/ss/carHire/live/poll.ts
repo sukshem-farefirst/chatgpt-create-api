@@ -2,8 +2,8 @@ import { Router, Request, Response } from "express";
 import axios from "axios";
 import validateApiKey from "../../../../../utils/validateApiKey";
 import { BASE_URLS, HEADERS } from "../../../../../config/constants";
-import logApiError from "../../../../../utils/logError";
 import { RuntimeSecrets } from "../../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../../utils/handleApiError";
 
 let carHirePollStatic: Record<string, any> | null = null;
 
@@ -37,21 +37,7 @@ const setupCarHirePollRoute = (
 
           res.status(response.status).json(response.data);
         } catch (err: unknown) {
-          logApiError(err, req, "Skyscanner CarHire Poll Api error:");
-
-          if (axios.isAxiosError(err)) {
-            const status = err.response?.status || 500;
-            res.status(status).json({
-              code: status,
-              message: err.message,
-              details: err.response?.data,
-            });
-          } else {
-            res.status(500).json({
-              code: 500,
-              message: "Unexpected error",
-            });
-          }
+          handleApiError(err, req, res, "Skyscanner CarHire Poll Api error:");
         }
       } else {
         try {

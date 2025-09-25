@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs/promises";
 import validateApiKey from "../../../utils/validateApiKey";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../utils/handleApiError";
 
 const setupVisaBroDataRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.get(
@@ -27,12 +28,11 @@ const setupVisaBroDataRoute = (router: Router, secrets: RuntimeSecrets): void =>
           const jsonResponse = JSON.parse(data);
           return res.status(200).json(jsonResponse);
         } catch (fileError: any) {
-          console.error("File not found error:", fileError.message);
+          console.error("File read/parse error:", fileError.message);
           return res.status(404).json({ error: "File not found or invalid" });
         }
-      } catch (serverError) {
-        console.error("Server error:", serverError);
-        return res.status(500).json({ error: "Internal Server Error" });
+      } catch (err: unknown) {
+        return handleApiError(err, req, res, "Fetching VisaBro data failed:");
       }
     }
   );

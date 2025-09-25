@@ -1,18 +1,28 @@
-import { Router, Request, Response, NextFunction } from "express";
+import { Router, Request, Response } from "express";
 import validateApiKey from "../../../utils/validateApiKey";
-import logApiError from "../../../utils/logError";
 import parseSafeJsonBody from "../../../utils/parseSafeJsonBody";
 import { db } from "../../../config/admin";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../utils/handleApiError";
 
-const missingCityImageRoute = (router: Router, secrets: RuntimeSecrets): void => {
+const missingCityImageRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/missing-city-image",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, _next: NextFunction) => {
-      const requestBody = parseSafeJsonBody(req.body);
-
+    async (req: Request, res: Response) => {
       try {
+        const requestBody = parseSafeJsonBody(req.body);
+
+        if (!requestBody || Object.keys(requestBody).length === 0) {
+          return res.status(400).json({
+            status: false,
+            message: "Request body is empty or invalid",
+          });
+        }
+
         await db
           .collection("utils")
           .doc("data")
@@ -26,13 +36,13 @@ const missingCityImageRoute = (router: Router, secrets: RuntimeSecrets): void =>
           status: true,
           message: "Missing city images details stored successfully",
         });
-      } catch (err: any) {
-        logApiError(err, req, "Storing missing city image error:");
-
-        const status = err?.response?.status || 500;
-        const errorData = err?.response?.data || { error: err.message || "Unknown error" };
-
-        return res.status(status).json(errorData);
+      } catch (err: unknown) {
+        return handleApiError(
+          err,
+          req,
+          res,
+          "Storing missing city image error:"
+        );
       }
     }
   );

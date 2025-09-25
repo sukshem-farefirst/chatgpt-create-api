@@ -19,7 +19,6 @@ export function handleApiError(
     query: req.query,
     axiosResponse: isAxios ? axiosErr.response?.data : null,
     axiosStatus: isAxios ? axiosErr.response?.status : null,
-    stack: (err as any)?.stack || null,
   });
 
   // Client response

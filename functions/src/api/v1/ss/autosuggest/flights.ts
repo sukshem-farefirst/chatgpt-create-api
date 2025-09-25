@@ -36,7 +36,12 @@ const setupFlightsRoute = (router: Router, secrets: RuntimeSecrets): void => {
 
           res.status(response.status).json(response.data);
         } catch (err: unknown) {
-          handleApiError(err, req, res, "Skyscanner Autosuggest Flight Api error:");
+          handleApiError(
+            err,
+            req,
+            res,
+            "Skyscanner Autosuggest Flight Api error:"
+          );
         }
       } else {
         try {

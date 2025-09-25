@@ -1,43 +1,59 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import flightSearchResult from "../../../../data/tp/flightSearchResults.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../utils/handleApiError";
 
-const setupTpFlightPollRoute = (router: Router, secrets: RuntimeSecrets): void => {
+let flightSearchResultStatic: Record<string, any> | null = null;
+
+const setupTpFlightPollRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v1/flight_search_results",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, _next: NextFunction) => {
+    async (req: Request, res: Response) => {
       const uuid = req.query.uuid as string | undefined;
-      const url = `${BASE_URLS.travelpayout}/flight_search_results?uuid=${encodeURIComponent(
-        uuid || ""
-      )}`;
-      const useLiveData = req.query.live !== "false";
+      const url = `${
+        BASE_URLS.travelpayout
+      }/flight_search_results?uuid=${encodeURIComponent(uuid || "")}`;
+
+      const useLiveData = req.query.live === "true";
+
+      if (!secrets.travelpayoutApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing TravelPayouts API key in secrets",
+        });
+        return;
+      }
 
       if (useLiveData) {
         try {
           const response = await axios.post(url, undefined, {
             headers: {
-              "x-api-key": secrets.travelpayoutApiKey,
+              [HEADERS.TRAVELPAYOUTS_API_KEY]: secrets.travelpayoutApiKey,
             },
           });
 
           res.status(response.status).json(response.data);
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Travelpayout Poll error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data =
-            axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          res.status(status).json(data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "TravelPayouts flight search poll error:");
         }
       } else {
-        res.status(200).json(flightSearchResult);
+        try {
+          if (!flightSearchResultStatic) {
+            flightSearchResultStatic = require("../../../../data/tp/flightSearchResults.json");
+          }
+          res.status(200).json(flightSearchResultStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load flightSearchResultStatic static data",
+          });
+        }
       }
     }
   );

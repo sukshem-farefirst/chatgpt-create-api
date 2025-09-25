@@ -1,18 +1,19 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import marketStatic from "../../../../data/ss/culture/markets.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../utils/handleApiError";
+
+let marketStatic: Record<string, any> | null = null;
 
 const setupMarketsRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.get(
     "/v3/culture/markets/:locale",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, next: NextFunction) => {
+    async (req: Request, res: Response) => {
       const locale = req.params.locale;
-      const useLiveData = req.query.live !== "false";
+      const useLiveData = req.query.live === "true";
 
       if (useLiveData) {
         try {
@@ -20,23 +21,27 @@ const setupMarketsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             `${BASE_URLS.skyscanner}/culture/markets/${locale}`,
             {
               headers: {
-                "x-api-key": secrets.skyscannerApiKey,
+                [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
               },
             }
           );
 
           res.status(response.status).json(response.data);
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Skyscanner culture markets error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data = axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          res.status(status).json(data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "Skyscanner culture markets error:");
         }
       } else {
-        res.status(200).json(marketStatic);
+        try {
+          if (!marketStatic) {
+            marketStatic = require("../../../../data/ss/culture/markets.json");
+          }
+          res.status(200).json(marketStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load culture markets static data",
+          });
+        }
       }
     }
   );

@@ -1,18 +1,29 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import geoFlightStatic from "../../../../data/ss/geo/geoFlightNearest.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../utils/handleApiError";
 
-const setupFlightNearestRoute = (router: Router, secrets: RuntimeSecrets): void => {
+let geoFlightStatic: Record<string, any> | null = null;
+const setupFlightNearestRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v3/geo/hierarchy/flights/nearest",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, _next: NextFunction) => {
+    async (req: Request, res: Response) => {
       const requestBody = req.body;
-      const useLiveData = req.query.live !== "false";
+      const useLiveData = req.query.live === "true";
+
+      if (!secrets.skyscannerApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing Skyscanner API key in secrets",
+        });
+        return;
+      }
 
       if (useLiveData) {
         try {
@@ -21,24 +32,27 @@ const setupFlightNearestRoute = (router: Router, secrets: RuntimeSecrets): void 
             requestBody,
             {
               headers: {
-                "x-api-key": secrets.skyscannerApiKey,
+                [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
               },
             }
           );
 
-          return res.status(response.status).json(response.data); // <-- add return
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Skyscanner Flight Nearest API error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data =
-            axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          return res.status(status).json(data); // <-- add return
+          res.status(response.status).json(response.data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "Skyscanner Flight Nearest API error:");
         }
       } else {
-        return res.status(200).json(geoFlightStatic);
+        try {
+          if (!geoFlightStatic) {
+            geoFlightStatic = require("../../../../data/ss/geo/geoFlightNearest.json");
+          }
+          res.status(200).json(geoFlightStatic);
+        } catch (error) {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to Flight Nearest static data",
+          });
+        }
       }
     }
   );

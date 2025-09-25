@@ -3,8 +3,10 @@ import validateApiKey from "../../../utils/validateApiKey";
 import parseSafeJsonBody from "../../../utils/parseSafeJsonBody";
 import { db, FieldValue } from "../../../config/admin";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../utils/handleApiError";
 
 const COLLECTION_NAME = "marketing_data";
+
 interface CreateUserRequestBody {
   provider: string;
   [key: string]: any;
@@ -14,29 +16,30 @@ const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.post(
     "/create/:categoryType",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response) => {
-      const parsedBody = parseSafeJsonBody(req.body);
-
-      // Check for null or empty object
-      if (!parsedBody || Object.keys(parsedBody).length === 0) {
-        return res
-          .status(400)
-          .json({ status: false, message: "Request body is empty" });
-      }
-
-      // Narrow type to CreateUserRequestBody
-      const requestBody = parsedBody as CreateUserRequestBody;
-
-      // Validate required field
-      if (!requestBody.provider) {
-        return res
-          .status(400)
-          .json({ status: false, message: "Provider field is missing" });
-      }
-
-      const category = req.params.categoryType;
-
+    async (req: Request, res: Response): Promise<void> => {
       try {
+        const parsedBody = parseSafeJsonBody(req.body);
+
+        if (!parsedBody || Object.keys(parsedBody).length === 0) {
+          res.status(400).json({
+            status: false,
+            message: "Request body is empty",
+          });
+          return;
+        }
+
+        const requestBody = parsedBody as CreateUserRequestBody;
+
+        if (!requestBody.provider) {
+          res.status(400).json({
+            status: false,
+            message: "Provider field is missing",
+          });
+          return;
+        }
+
+        const category = req.params.categoryType;
+
         const docRef = db
           .collection(COLLECTION_NAME)
           .doc(category)
@@ -50,20 +53,12 @@ const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
 
         await docRef.set(dataToStore);
 
-        return res
-          .status(200)
-          .json({
-            status: true,
-            message: `${category} data stored successfully`,
-          });
-      } catch (error: any) {
-        return res
-          .status(500)
-          .json({
-            status: false,
-            message: "Internal server error",
-            error: error.message,
-          });
+        res.status(200).json({
+          status: true,
+          message: `${category} data stored successfully`,
+        });
+      } catch (err: unknown) {
+        handleApiError(err, req, res, "Failed to store marketing data:");
       }
     }
   );

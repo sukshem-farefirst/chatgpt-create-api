@@ -1,25 +1,38 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../../utils/validateApiKey";
 import generateSignature from "../../../../utils/generateSignature";
 import parseSafeJsonBody from "../../../../utils/parseSafeJsonBody";
-import {BASE_URLS} from "../../../../config/constants";
-import logApiError from "../../../../utils/logError";
-import flightSearch from "../../../../data/tp/flightSearch.json";
+import { BASE_URLS, HEADERS } from "../../../../config/constants";
 import { RuntimeSecrets } from "../../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../../utils/handleApiError";
 
-const setupTpFlightSearchRoute = (router: Router, secrets: RuntimeSecrets): void => {
+let flightSearchStatic: Record<string, any> | null = null;
+
+const setupTpFlightSearchRoute = (
+  router: Router,
+  secrets: RuntimeSecrets
+): void => {
   router.post(
     "/v1/flight_search",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, _next: NextFunction) => {
+    async (req: Request, res: Response): Promise<void> => {
       const requestBody = parseSafeJsonBody(req.body);
 
       if (!requestBody) {
-        return res.status(400).json({ error: "Invalid JSON body" });
+        res.status(400).json({ error: "Invalid JSON body" });
+        return;
       }
 
-      const useLiveData = req.query.live !== "false";
+      if (!secrets.travelpayoutApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing TravelPayout API key in secrets",
+        });
+        return;
+      }
+
+      const useLiveData = req.query.live === "true";
 
       if (useLiveData) {
         try {
@@ -29,7 +42,11 @@ const setupTpFlightSearchRoute = (router: Router, secrets: RuntimeSecrets): void
             host: secrets.travelpayoutHost,
           };
 
-          const signature = generateSignature(enrichedBody, secrets.travelpayoutApiKey);
+          const signature = generateSignature(
+            enrichedBody,
+            secrets.travelpayoutApiKey
+          );
+
           const finalPayload = { ...enrichedBody, signature };
 
           const response = await axios.post(
@@ -37,25 +54,28 @@ const setupTpFlightSearchRoute = (router: Router, secrets: RuntimeSecrets): void
             finalPayload,
             {
               headers: {
-                "x-api-key": secrets.travelpayoutApiKey,
+                [HEADERS.TRAVELPAYOUTS_API_KEY]: secrets.travelpayoutApiKey,
                 "User-Agent": "FareFirst/1.0.0",
               },
             }
           );
 
-          return res.status(response.status).json(response.data); // <-- add return
-        } catch (err: any) {
-          const axiosErr = err as AxiosError;
-          logApiError(err, req, "Travelpayout Create error:");
-
-          const status = axiosErr.response?.status || 500;
-          const data =
-            axiosErr.response?.data || { error: axiosErr.message || "Unknown error" };
-
-          return res.status(status).json(data); // <-- add return
+          res.status(response.status).json(response.data);
+        } catch (err: unknown) {
+          handleApiError(err, req, res, "Travelpayout flight search error");
         }
       } else {
-        return res.status(200).json(flightSearch); // <-- add return
+        try {
+          if (!flightSearchStatic) {
+            flightSearchStatic = require("../../../../data/tp/flightSearch.json");
+          }
+          res.status(200).json(flightSearchStatic);
+        } catch {
+          res.status(500).json({
+            code: 500,
+            message: "Failed to load flight search static data",
+          });
+        }
       }
     }
   );

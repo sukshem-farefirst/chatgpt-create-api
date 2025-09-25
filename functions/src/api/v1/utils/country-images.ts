@@ -1,10 +1,10 @@
-import { Router, Request, Response, NextFunction } from "express";
+import { Router, Request, Response } from "express";
 import { bucket } from "../../../config/admin";
 
 const countryImageRoute = (router: Router): void => {
   router.get(
     "/country/:folderName/:fileName",
-    async (req: Request, res: Response, _next: NextFunction) => {
+    async (req: Request, res: Response) => {
       const { folderName, fileName } = req.params;
       const imagePath = `country_images/${folderName}/${fileName}`;
 
@@ -18,14 +18,19 @@ const countryImageRoute = (router: Router): void => {
 
         const stream = file.createReadStream();
 
+        let responseSent = false;
+
         stream.on("error", (error) => {
-          console.error("Error streaming file:", error.message);
-          // Always return to stop further execution
-          return res.status(500).json({ error: "Error reading file" });
+          if (!responseSent) {
+            console.error("Error streaming file:", error.message);
+            responseSent = true;
+            res.status(500).json({ error: "Error reading file" });
+          }
         });
 
         res.set("Content-Type", "image/png");
-        return stream.pipe(res); // <-- add return here
+        responseSent = true;
+        return stream.pipe(res);
       } catch (err: any) {
         console.error("Error fetching image:", err.message);
         return res.status(500).json({ error: "Internal Server Error" });

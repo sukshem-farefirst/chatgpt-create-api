@@ -36,7 +36,12 @@ const setupCarHireRoute = (router: Router, secrets: RuntimeSecrets): void => {
 
           res.status(response.status).json(response.data);
         } catch (err: unknown) {
-          handleApiError( err, req, res, "Skyscanner Autosuggest carHire error:" );
+          handleApiError(
+            err,
+            req,
+            res,
+            "Skyscanner Autosuggest carHire error:"
+          );
         }
       } else {
         try {

@@ -1,17 +1,17 @@
-import { Router, Request, Response, NextFunction } from "express";
-import axios, { AxiosError } from "axios";
-import logApiError from "../../../utils/logError";
+import { Router, Request, Response } from "express";
+import axios from "axios";
 import validateApiKey from "../../../utils/validateApiKey";
-import {BASE_URLS} from "../../../config/constants";
+import { BASE_URLS } from "../../../config/constants";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+import { handleApiError } from "../../../utils/handleApiError";
 
 const initAppRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.get(
     "/whereami/init",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response, _next: NextFunction) => {
+    async (req: Request, res: Response) => {
       try {
-        const ipAddress = (req as any).clientIp || "122.167.166.18"; // cast for middleware-provided clientIp
+        const ipAddress = (req as any).clientIp || "122.167.166.18"; // fallback IP
         const locale = (req.query.locale as string) || "en-GB";
 
         const [cultureRes, geoRes] = await Promise.all([
@@ -38,15 +38,9 @@ const initAppRoute = (router: Router, secrets: RuntimeSecrets): void => {
           geo,
         };
 
-        return res.status(200).json(mergedResponse);
-      } catch (err: any) {
-        const axiosErr = err as AxiosError;
-        logApiError(err, req, "Merged API error:");
-
-        const statusCode = axiosErr.response?.status || 500;
-        const message = axiosErr.response?.data || axiosErr.message || "Unknown error";
-
-        return res.status(statusCode).json({ error: message });
+        res.status(200).json(mergedResponse);
+      } catch (err: unknown) {
+        handleApiError(err, req, res, "Merged API error:");
       }
     }
   );

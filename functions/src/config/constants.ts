@@ -11,6 +11,6 @@ export const BASE_URLS: BaseUrls = {
 };
 
 export const HEADERS = {
-  SKYSCANNER_API_KEY: "x-api-key"
+  SKYSCANNER_API_KEY: "x-api-key",
+  TRAVELPAYOUTS_API_KEY: "x-api-key",
 };
-
