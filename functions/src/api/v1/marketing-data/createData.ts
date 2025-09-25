@@ -57,8 +57,10 @@ const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
           status: true,
           message: `${category} data stored successfully`,
         });
+        return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Failed to store marketing data:");
+        return;
       }
     }
   );

@@ -45,6 +45,7 @@ const setupRefreshCreateRoute = (
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(
             err,
@@ -52,6 +53,7 @@ const setupRefreshCreateRoute = (
             res,
             "Skyscanner itineraryrefresh create error:"
           );
+          return;
         }
       } else {
         try {
@@ -59,11 +61,13 @@ const setupRefreshCreateRoute = (
             flightCreateStatic = require("../../../../../data/ss/flight/itineraryRefresh/create.json");
           }
           res.status(200).json(flightCreateStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load itineraryrefresh create static data",
           });
+          return;
         }
       }
     }

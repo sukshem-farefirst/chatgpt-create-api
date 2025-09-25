@@ -40,8 +40,10 @@ const setupFlightIndicativeRoute = (
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Skyscanner indicative price error:");
+          return;
         }
       } else {
         try {
@@ -49,11 +51,13 @@ const setupFlightIndicativeRoute = (
             flightIndicativePriceStatic = require("../../../../../data/ss/flight/indicative/indicativePrice.json");
           }
           res.status(200).json(flightIndicativePriceStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load indicative price static data",
           });
+          return;
         }
       }
     }

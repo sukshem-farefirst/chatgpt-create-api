@@ -18,6 +18,14 @@ const setupFlightCreateRoute = (
       const requestBody = parseSafeJsonBody(req.body);
       const useLiveData = req.query.live === "true";
 
+      if (!secrets.skyscannerApiKey) {
+        res.status(500).json({
+          code: 500,
+          message: "Missing Skyscanner API key in secrets",
+        });
+        return;
+      }
+
       if (useLiveData) {
         try {
           const response = await axios.post(
@@ -31,6 +39,7 @@ const setupFlightCreateRoute = (
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(
             err,
@@ -38,6 +47,7 @@ const setupFlightCreateRoute = (
             res,
             "Skyscanner flights live create error:"
           );
+          return;
         }
       } else {
         try {
@@ -45,11 +55,13 @@ const setupFlightCreateRoute = (
             flightCreateStatic = require("../../../../../data/ss/flight/live/create.json");
           }
           res.status(200).json(flightCreateStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load flight live create static data",
           });
+          return;
         }
       }
     }

@@ -25,6 +25,7 @@ const countryImageRoute = (router: Router): void => {
             console.error("Error streaming file:", error.message);
             responseSent = true;
             res.status(500).json({ error: "Error reading file" });
+            return;
           }
         });
 

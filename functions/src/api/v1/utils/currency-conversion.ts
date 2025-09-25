@@ -17,8 +17,10 @@ const currencyConversionRoute = (
           "https://yasen.aviasales.com/adaptors/currency.json"
         );
         res.status(response.status).json(response.data);
+        return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Aviasales currency API error:");
+        return;
       }
     }
   );

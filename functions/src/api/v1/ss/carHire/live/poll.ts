@@ -36,8 +36,10 @@ const setupCarHirePollRoute = (
           });
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Skyscanner CarHire Poll Api error:");
+          return;
         }
       } else {
         try {
@@ -45,11 +47,13 @@ const setupCarHirePollRoute = (
             carHirePollStatic = require("../../../../../data/ss/carHire/live/poll.json");
           }
           res.status(200).json(carHirePollStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load carHire poll static data",
           });
+          return;
         }
       }
     }

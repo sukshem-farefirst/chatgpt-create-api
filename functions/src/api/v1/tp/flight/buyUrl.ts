@@ -31,8 +31,10 @@ const setupTpFlightBuyUrlRoute = (
           });
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Travelpayout BuyURL error:");
+          return;
         }
       } else {
         try {
@@ -40,8 +42,9 @@ const setupTpFlightBuyUrlRoute = (
             buyUrlStatic = require("../../../../data/tp/buyUrl.json");
           }
           res.status(200).json(buyUrlStatic);
+          return;
         } catch (error) {
-          res.status(500).json({
+          return res.status(500).json({
             code: 500,
             message: "Failed to buy url static data",
           });

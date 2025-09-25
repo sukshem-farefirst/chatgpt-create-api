@@ -35,8 +35,15 @@ const setupHotelsRoute = (router: Router, secrets: RuntimeSecrets): void => {
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
-          handleApiError(err, req, res, "Skyscanner Autosuggest Hotel Api error:");
+          handleApiError(
+            err,
+            req,
+            res,
+            "Skyscanner Autosuggest Hotel Api error:"
+          );
+          return;
         }
       } else {
         try {
@@ -44,11 +51,13 @@ const setupHotelsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             hotelAutosuggestStatic = require("../../../../data/ss/autosuggest/hotels-autosuggest.json");
           }
           res.status(200).json(hotelAutosuggestStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load hotel-autosuggest static data",
           });
+          return;
         }
       }
     }

@@ -35,6 +35,7 @@ const setupFlightsRoute = (router: Router, secrets: RuntimeSecrets): void => {
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(
             err,
@@ -42,6 +43,7 @@ const setupFlightsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             res,
             "Skyscanner Autosuggest Flight Api error:"
           );
+          return;
         }
       } else {
         try {
@@ -49,11 +51,13 @@ const setupFlightsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             flightAutosuggestStatic = require("../../../../data/ss/autosuggest/flights-autosuggest.json");
           }
           res.status(200).json(flightAutosuggestStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load flight-autosuggest static data",
           });
+          return;
         }
       }
     }

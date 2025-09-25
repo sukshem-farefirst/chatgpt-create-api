@@ -39,8 +39,10 @@ const setupTpFlightPollRoute = (
           });
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "TravelPayouts flight search poll error:");
+          return;
         }
       } else {
         try {
@@ -48,11 +50,13 @@ const setupTpFlightPollRoute = (
             flightSearchResultStatic = require("../../../../data/tp/flightSearchResults.json");
           }
           res.status(200).json(flightSearchResultStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load flightSearchResultStatic static data",
           });
+          return;
         }
       }
     }

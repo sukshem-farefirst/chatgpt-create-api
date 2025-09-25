@@ -32,14 +32,16 @@ const airportsRoute = (router: Router, secrets: RuntimeSecrets): void => {
     validateApiKey(secrets.internalProxyApiKey),
     (req: Request, res: Response, _next: NextFunction): void => {
       const { iata } = req.params;
-      const airport = airportsCache[iata.toUpperCase()]; // Case-insensitive lookup
+      const airport = airportsCache[iata.toUpperCase()];
 
       if (airport) {
         res.status(200).json(airport);
+        return;
       } else {
         res.status(404).json({
           message: `Cannot find airport with IATA code "${iata}"`,
         });
+        return;
       }
     }
   );

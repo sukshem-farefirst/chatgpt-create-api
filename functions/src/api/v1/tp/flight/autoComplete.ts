@@ -32,8 +32,10 @@ const autocompleteRoute = (router: Router, secrets: RuntimeSecrets): void => {
         );
 
         res.status(response.status).json(response.data);
+        return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Travelpayouts autocomplete API error");
+        return;
       }
     }
   );

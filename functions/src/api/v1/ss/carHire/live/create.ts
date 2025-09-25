@@ -20,11 +20,10 @@ const setupCarHireCreateRoute = (
       const useLiveData = req.query.live === "true";
 
       if (!secrets.skyscannerApiKey) {
-        res.status(500).json({
+        return res.status(500).json({
           code: 500,
           message: "Missing Skyscanner API key in secrets",
         });
-        return;
       }
 
       if (useLiveData) {
@@ -39,18 +38,23 @@ const setupCarHireCreateRoute = (
             }
           );
 
-          res.status(response.status).json(response.data);
+          return res.status(response.status).json(response.data);
         } catch (err: unknown) {
-         handleApiError(err, req, res, "Skyscanner carHire create Api error:");
+          return handleApiError(
+            err,
+            req,
+            res,
+            "Skyscanner carHire create Api error:"
+          );
         }
       } else {
         try {
           if (!carHireCreateStatic) {
             carHireCreateStatic = require("../../../../../data/ss/carHire/live/create.json");
           }
-          res.status(200).json(carHireCreateStatic);
+          return res.status(200).json(carHireCreateStatic);
         } catch (error) {
-          res.status(500).json({
+          return res.status(500).json({
             code: 500,
             message: "Failed to load car create static data",
           });

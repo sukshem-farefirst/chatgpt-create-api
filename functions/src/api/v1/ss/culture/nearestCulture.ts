@@ -31,13 +31,14 @@ const setupNearestCultureRoute = (
             nearestCultureStatic = require("../../../../data/ss/culture/nearestCulture.json");
           }
           res.status(200).json({ ipAddress, data: nearestCultureStatic });
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load Nearest culture static data",
           });
+          return;
         }
-        return;
       }
 
       try {
@@ -51,8 +52,10 @@ const setupNearestCultureRoute = (
         );
 
         res.status(response.status).json(response.data);
+        return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Skyscanner Nearest Culture Api error");
+        return;
       }
     }
   );

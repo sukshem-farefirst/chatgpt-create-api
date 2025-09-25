@@ -38,8 +38,10 @@ const setupFlightNearestRoute = (
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Skyscanner Flight Nearest API error:");
+          return;
         }
       } else {
         try {
@@ -47,11 +49,13 @@ const setupFlightNearestRoute = (
             geoFlightStatic = require("../../../../data/ss/geo/geoFlightNearest.json");
           }
           res.status(200).json(geoFlightStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
-            message: "Failed to Flight Nearest static data",
+            message: "Failed to load Flight Nearest static data",
           });
+          return;
         }
       }
     }

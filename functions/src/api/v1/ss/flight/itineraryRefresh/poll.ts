@@ -35,6 +35,7 @@ const setupRefreshPollRoute = (
           });
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(
             err,
@@ -42,6 +43,7 @@ const setupRefreshPollRoute = (
             res,
             "Skyscanner itineraryrefresh poll error:"
           );
+          return;
         }
       } else {
         try {
@@ -49,11 +51,13 @@ const setupRefreshPollRoute = (
             flightPollStatic = require("../../../../../data/ss/flight/itineraryRefresh/poll.json");
           }
           res.status(200).json(flightPollStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load car-autosuggest static data",
           });
+          return;
         }
       }
     }

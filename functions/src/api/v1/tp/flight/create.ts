@@ -61,8 +61,10 @@ const setupTpFlightSearchRoute = (
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Travelpayout flight search error");
+          return;
         }
       } else {
         try {
@@ -70,11 +72,13 @@ const setupTpFlightSearchRoute = (
             flightSearchStatic = require("../../../../data/tp/flightSearch.json");
           }
           res.status(200).json(flightSearchStatic);
+          return;
         } catch {
           res.status(500).json({
             code: 500,
             message: "Failed to load flight search static data",
           });
+          return;
         }
       }
     }

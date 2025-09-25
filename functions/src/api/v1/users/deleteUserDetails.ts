@@ -40,7 +40,6 @@ const deleteUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
           return;
         }
 
-        // Verify Firebase ID token
         const decodedToken = await admin.auth().verifyIdToken(user.user_token);
 
         if (decodedToken.email !== user.email) {
@@ -51,7 +50,6 @@ const deleteUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
           return;
         }
 
-        // Store deletion request in Firestore
         await db
           .collection("users")
           .doc("userDetails")
@@ -65,8 +63,10 @@ const deleteUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
           status: true,
           message: "Delete account request stored successfully",
         });
+        return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Delete account user error:");
+        return;
       }
     }
   );

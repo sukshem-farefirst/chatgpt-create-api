@@ -11,7 +11,7 @@ const setupMarketsRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.get(
     "/v3/culture/markets/:locale",
     validateApiKey(secrets.internalProxyApiKey),
-    async (req: Request, res: Response) => {
+    async (req: Request, res: Response): Promise<void> => {
       const locale = req.params.locale;
       const useLiveData = req.query.live === "true";
 
@@ -27,8 +27,10 @@ const setupMarketsRoute = (router: Router, secrets: RuntimeSecrets): void => {
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(err, req, res, "Skyscanner culture markets error:");
+          return;
         }
       } else {
         try {
@@ -36,11 +38,13 @@ const setupMarketsRoute = (router: Router, secrets: RuntimeSecrets): void => {
             marketStatic = require("../../../../data/ss/culture/markets.json");
           }
           res.status(200).json(marketStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load culture markets static data",
           });
+          return;
         }
       }
     }

@@ -34,6 +34,7 @@ const setupLocalesRoute = (router: Router, secrets: RuntimeSecrets): void => {
           );
 
           res.status(response.status).json(response.data);
+          return;
         } catch (err: unknown) {
           handleApiError(
             err,
@@ -41,6 +42,7 @@ const setupLocalesRoute = (router: Router, secrets: RuntimeSecrets): void => {
             res,
             "Skyscanner culture locale error:"
           );
+          return;
         }
       } else {
         try {
@@ -48,11 +50,13 @@ const setupLocalesRoute = (router: Router, secrets: RuntimeSecrets): void => {
             localeStatic = require("../../../../data/ss/culture/locales.json");
           }
           res.status(200).json(localeStatic);
+          return;
         } catch (error) {
           res.status(500).json({
             code: 500,
             message: "Failed to load culture locale static data",
           });
+          return;
         }
       }
     }
