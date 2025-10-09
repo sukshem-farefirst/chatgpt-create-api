@@ -5,6 +5,7 @@ import countryImageRoute from "./country-images";
 import currencyConversionRoute from "./currency-conversion";
 import initAppRoute from "./initApp";
 import airportsRoute from "./airports-iata";
+import entityIdRoute from "./airports-entity";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 
 const registerUtilsRouter = (secrets: RuntimeSecrets) => {
@@ -16,6 +17,7 @@ const registerUtilsRouter = (secrets: RuntimeSecrets) => {
   initAppRoute(router, secrets);
   currencyConversionRoute(router, secrets);
   airportsRoute(router, secrets);
+  entityIdRoute(router, secrets)
 
   return router;
 };
