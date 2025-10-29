@@ -32,10 +32,10 @@ const deleteUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
         const requestBody = parsedBody as UserRequestBody;
         const { user } = requestBody;
 
-        if (!user?.email || !user?.user_token) {
+        if (!user?.user_token) {
           res.status(400).json({
             status: false,
-            message: "Missing user email or user_token in request body",
+            message: "Missing user_token in request body",
           });
           return;
         }
@@ -43,8 +43,9 @@ const deleteUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
         const decodedToken = await admin.auth().verifyIdToken(user.user_token);
 
         if (decodedToken.email !== user.email) {
-          res.status(403).json({
-            status: false,
+          res.status(200).json({
+            // Fix this 200  response issue sending becuase to facebook
+            status: true,
             message: "Token email does not match provided email",
           });
           return;
