@@ -3,13 +3,42 @@ import axios from "axios";
 import validateApiKey from "../../../utils/validateApiKey";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 import { handleApiError } from "../../../utils/handleApiError";
-interface CacheData {
-  data: any;
+export interface CurrencyRates {
+  [currencyCode: string]: number;
+}
+
+interface CacheData<T> {
+  data: T;
   timestamp: number;
 }
 
-let cachedCurrency: CacheData | null = null;
-const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in ms
+class SimpleCache<T> {
+  private cache: CacheData<T> | null = null;
+  private readonly duration: number;
+
+  constructor(durationMs: number) {
+    this.duration = durationMs;
+  }
+
+  get(): T | null {
+    if (this.cache && Date.now() - this.cache.timestamp < this.duration) {
+      console.log("Returning cached data");
+      return this.cache.data;
+    }
+    return null;
+  }
+
+  set(data: T): void {
+    this.cache = {
+      data,
+      timestamp: Date.now(),
+    };
+  }
+}
+
+// const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_DURATION = 10 * 60 * 1000; // 24 hours
+const currencyCache = new SimpleCache<CurrencyRates>(CACHE_DURATION);
 
 const currencyConversionRoute = (
   router: Router,
@@ -20,27 +49,22 @@ const currencyConversionRoute = (
     validateApiKey(secrets.internalProxyApiKey),
     async (req: Request, res: Response) => {
       try {
-        // 1. Check cache validity
-        const now = Date.now();
-        if (cachedCurrency && now - cachedCurrency.timestamp < CACHE_DURATION) {
-          console.log("Returning cached currency data");
-          res.status(200).json(cachedCurrency.data);
+        // Try returning cached data
+        const cached = currencyCache.get();
+        if (cached) {
+          res.status(200).json(cached);
           return;
         }
 
-        // 2. Fetch new data
-        console.log("Fetching new currency data from Aviasales");
-        const response = await axios.get(
+        // Fetch from Aviasales if cache empty/expired
+        console.log("Fetching new currency data from Aviasales...");
+        const response = await axios.get<CurrencyRates>(
           "https://yasen.aviasales.com/adaptors/currency.json"
         );
 
-        // 3. Cache it
-        cachedCurrency = {
-          data: response.data,
-          timestamp: now,
-        };
-
-        res.status(response.status).json(response.data);
+        // Cache and return response
+        currencyCache.set(response.data);
+        res.status(200).json(response.data);
         return;
       } catch (err: unknown) {
         handleApiError(err, req, res, "Aviasales currency API error:");
