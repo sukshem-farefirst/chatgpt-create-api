@@ -36,8 +36,7 @@ class SimpleCache<T> {
   }
 }
 
-// const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
-const CACHE_DURATION = 10 * 60 * 1000; // 24 hours
+const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 const currencyCache = new SimpleCache<CurrencyRates>(CACHE_DURATION);
 
 const currencyConversionRoute = (
