@@ -22,7 +22,7 @@ class SimpleCache<T> {
 
   get(): T | null {
     if (this.cache && Date.now() - this.cache.timestamp < this.duration) {
-      console.log("Returning cached data");
+      // console.log("Returning cached data");
       return this.cache.data;
     }
     return null;
@@ -56,7 +56,7 @@ const currencyConversionRoute = (
         }
 
         // Fetch from Aviasales if cache empty/expired
-        console.log("Fetching new currency data from Aviasales...");
+        // console.log("Fetching new currency data from Aviasales...");
         const response = await axios.get<CurrencyRates>(
           "https://yasen.aviasales.com/adaptors/currency.json"
         );

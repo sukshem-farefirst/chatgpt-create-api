@@ -5,21 +5,45 @@ import { BASE_URLS, HEADERS } from "../../../config/constants";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 import { handleApiError } from "../../../utils/handleApiError";
 
+/**
+ * Extracts the client's IP address from request headers.
+ * Supports Fastly, Firebase/Google, and standard proxy headers.
+ * When you run local it will fallback to default, in cloud only it works.
+ */
+
+function getClientIp(req: Request): string {
+  // 1. Fastly-specific header
+  const fastlyIp = req.headers["fastly-client-ip"];
+  if (typeof fastlyIp === "string") return fastlyIp;
+
+  // 2. Standard proxy header
+  const forwardedFor = req.headers["x-forwarded-for"];
+  if (typeof forwardedFor === "string")
+    return forwardedFor.split(",")[0].trim();
+  if (Array.isArray(forwardedFor)) return forwardedFor[0];
+
+  // 3. Firebase / Google proxy header
+  const realIp = req.headers["x-real-ip"];
+  if (typeof realIp === "string") return realIp;
+
+  // 4. Express fallback
+  return req.ip || "122.167.166.18";
+}
+
 const initAppRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.get(
     "/whereami/init",
     validateApiKey(secrets.internalProxyApiKey),
     async (req: Request, res: Response) => {
       if (!secrets.skyscannerApiKey) {
-        res.status(500).json({
+        return res.status(500).json({
           code: 500,
           message: "Missing Skyscanner API key in secrets",
         });
-        return;
       }
 
       try {
-        const ipAddress = (req as any).clientIp || "122.167.166.18";
+        const ipAddress = getClientIp(req);
         const locale = (req.query.locale as string) || "en-GB";
 
         const [cultureRes, geoRes] = await Promise.all([
