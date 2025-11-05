@@ -9,7 +9,7 @@ let app: ReturnType<typeof createExpressApp> | undefined;
 export const ffFunApi = onRequest(
   {
     memory: "512MiB",
-    cpu: 0.5,
+    cpu: 1,
     timeoutSeconds: 90,
     minInstances: 0, //If colds starts, set 1 instance for warm start
     maxInstances: 60,
