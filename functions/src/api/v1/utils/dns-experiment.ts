@@ -1,14 +1,13 @@
 import { Router, Request, Response } from "express";
 import validateApiKey from "../../../utils/validateApiKey";
 import parseSafeJsonBody from "../../../utils/parseSafeJsonBody";
-// import { db, FieldValue } from "../../../config/admin";
-import { db } from "../../../config/admin";
+import { db, FieldValue } from "../../../config/admin";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 import { handleApiError } from "../../../utils/handleApiError";
 
 const COLLECTION_NAME = "dns-experiment";
 
-const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
+const experimentRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.post(
     "/experiment/:id",
     validateApiKey(secrets.internalProxyApiKey),
@@ -41,7 +40,7 @@ const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
           .doc();
         const dataToStore = {
           ...parsedBody,
-          // created_at: FieldValue.serverTimestamp(),
+          created_at: FieldValue.serverTimestamp(),
         };
 
         await docRef.set(dataToStore, { merge: true });
@@ -59,4 +58,4 @@ const createUserRoute = (router: Router, secrets: RuntimeSecrets): void => {
   );
 };
 
-export default createUserRoute;
+export default experimentRoute;

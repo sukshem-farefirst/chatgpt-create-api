@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import { bucket } from "../../../config/admin";
-import { cityData } from "../../../data/cityData";
+import { cityData } from "./cityMap/cityImagesMap";
 import validateApiKey from "../../../utils/validateApiKey";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 
@@ -16,7 +16,6 @@ const sendImage = async (res: Response, path: string): Promise<boolean> => {
 
   if (!exists) return false;
 
-  console.log(`Serving image: ${path}`);
   res.set("Content-Type", "image/png");
 
   const stream = file.createReadStream();
@@ -55,7 +54,7 @@ const cityImageRoute = (router: Router, secrets: RuntimeSecrets): void => {
         );
 
         if (record) {
-          const cityImagePath = `city_images/${record.iata.toUpperCase()}/One.png`;
+          const cityImagePath = `city_images/${record.iata.toUpperCase()}.png`;
           if (await sendImage(res, cityImagePath)) return;
 
           const countryImagePath = `country_images/${record.country.toUpperCase()}/One.png`;
