@@ -7,6 +7,8 @@ import initAppRoute from "./initApp";
 import airportsRoute from "./airports-iata";
 import entityIdRoute from "./airports-entity";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
+import cityImageRoute from "./city-images";
+import createUserRoute from "./dns-experiment"; //chenage
 
 const registerUtilsRouter = (secrets: RuntimeSecrets) => {
   const router = Router();
@@ -17,7 +19,9 @@ const registerUtilsRouter = (secrets: RuntimeSecrets) => {
   initAppRoute(router, secrets);
   currencyConversionRoute(router, secrets);
   airportsRoute(router, secrets);
-  entityIdRoute(router, secrets)
+  entityIdRoute(router, secrets);
+  cityImageRoute(router, secrets);
+  createUserRoute(router, secrets);
 
   return router;
 };
