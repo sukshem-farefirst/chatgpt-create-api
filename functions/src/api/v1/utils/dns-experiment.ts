@@ -9,7 +9,7 @@ const COLLECTION_NAME = "dns-experiment";
 
 const experimentRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.post(
-    "/experiment/:id",
+    "/dns-experiment/:id",
     validateApiKey(secrets.internalProxyApiKey),
     async (req: Request, res: Response): Promise<void> => {
       const id = req.params.id?.trim();
