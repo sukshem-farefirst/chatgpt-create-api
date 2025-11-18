@@ -17,6 +17,8 @@ import setupRefreshCreateRoute from "./flight/itineraryRefresh/create";
 import setupRefreshPollRoute from "./flight/itineraryRefresh/poll";
 import setupCarHireCreateRoute from "./carHire/live/create";
 import setupCarHirePollRoute from "./carHire/live/poll";
+import setupHotelCreateRoute from "./hotel/live/create";
+import setupHotelPollRoute from "./hotel/live/poll";
 
 // Main router function
 const registerSsRouter = (secrets: RuntimeSecrets): Router => {
@@ -37,6 +39,8 @@ const registerSsRouter = (secrets: RuntimeSecrets): Router => {
   setupRefreshPollRoute(router, secrets);
   setupCarHireCreateRoute(router, secrets);
   setupCarHirePollRoute(router, secrets);
+  setupHotelCreateRoute(router,secrets);
+  setupHotelPollRoute(router,secrets);
 
   return router;
 };
