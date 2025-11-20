@@ -41,12 +41,7 @@ const setupHotelCreateRoute = (
           res.status(response.status).json(response.data);
           return;
         } catch (err: unknown) {
-          handleApiError(
-            err,
-            req,
-            res,
-            "Skyscanner hotels live create error:"
-          );
+          handleApiError(err, req, res, "Skyscanner hotels live create error:");
           return;
         }
       } else {

@@ -19,6 +19,7 @@ import setupCarHireCreateRoute from "./carHire/live/create";
 import setupCarHirePollRoute from "./carHire/live/poll";
 import setupHotelCreateRoute from "./hotel/live/create";
 import setupHotelPollRoute from "./hotel/live/poll";
+import setupHotelContentRoute from "./hotel/content/content"
 
 // Main router function
 const registerSsRouter = (secrets: RuntimeSecrets): Router => {
@@ -41,6 +42,7 @@ const registerSsRouter = (secrets: RuntimeSecrets): Router => {
   setupCarHirePollRoute(router, secrets);
   setupHotelCreateRoute(router,secrets);
   setupHotelPollRoute(router,secrets);
+  setupHotelContentRoute(router,secrets)
 
   return router;
 };

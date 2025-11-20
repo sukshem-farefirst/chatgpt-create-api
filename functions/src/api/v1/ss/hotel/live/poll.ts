@@ -8,20 +8,15 @@ import { handleApiError } from "../../../../../utils/handleApiError";
 
 let hotelPollStatic: Record<string, any> | null = null;
 
-const setupHotelPollRoute = (
-  router: Router,
-  secrets: RuntimeSecrets
-): void => {
+const setupHotelPollRoute = (router: Router, secrets: RuntimeSecrets): void => {
   router.post(
     "/v3/hotels/live/search/poll/:poll",
     validateApiKey(secrets.internalProxyApiKey),
     async (req: Request, res: Response) => {
-    const requestBody = parseSafeJsonBody(req.body);
+      const requestBody = parseSafeJsonBody(req.body);
       const token = req.params.poll;
       const url = `${BASE_URLS.skyscannerV1}/hotels/live/search/poll/${token}`;
       const useLiveData = req.query.live === "true";
-      console.log(requestBody,url);
-      
 
       if (!secrets.skyscannerApiKey) {
         res.status(500).json({
