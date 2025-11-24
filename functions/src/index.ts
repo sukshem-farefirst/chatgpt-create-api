@@ -12,8 +12,8 @@ export const ffFunApi = onRequest(
     cpu: 1,
     timeoutSeconds: 90,
     minInstances: 0, //If colds starts, set 1 instance for warm start
-    maxInstances: 40,
-    concurrency: 60,
+    maxInstances: 3000,
+    concurrency: 20,
     secrets: [
       secrets.skyscannerApiKey,
       secrets.internalProxyApiKey,
