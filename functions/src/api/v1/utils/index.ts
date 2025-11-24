@@ -9,6 +9,8 @@ import entityIdRoute from "./airports-entity";
 import { RuntimeSecrets } from "../../../config/getRuntimeSecrets";
 import cityImageRoute from "./city-images";
 import experimentRoute from "./dns-experiment";
+import setupCurrencyDataRoute from "./currencies";
+import setupCountryDataRoute from "./countries";
 
 const registerUtilsRouter = (secrets: RuntimeSecrets) => {
   const router = Router();
@@ -22,6 +24,8 @@ const registerUtilsRouter = (secrets: RuntimeSecrets) => {
   entityIdRoute(router, secrets);
   cityImageRoute(router, secrets);
   experimentRoute(router, secrets);
+  setupCurrencyDataRoute(router);
+  setupCountryDataRoute(router);
 
   return router;
 };
