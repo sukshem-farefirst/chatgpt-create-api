@@ -37,12 +37,61 @@ const setupFlightCreateRoute = (
               },
             },
           );
+          const data = response.data;
 
-          res.status(response.status).json(response.data);
+          const itinerariesObj = data?.content?.results?.itineraries ?? {};
 
-          console.log(response.data);
-          
-          return;
+          const deeplinks: string[] = Object.values(itinerariesObj)
+            .flatMap(
+              (itinerary: any) =>
+                itinerary?.pricingOptions?.flatMap((option: any) =>
+                  option?.items?.map((item: any) => item?.deepLink),
+                ) ?? [],
+            )
+            .filter(Boolean)
+            .slice(0, 10);
+
+          if (deeplinks.length > 0) {
+            try {
+              const shortenerResponse = await axios.post<{
+                shortUrls: string[];
+              }>("https://shortnerurl-5oz2r3w4ya-uc.a.run.app/shorten", {
+                urls: deeplinks,
+              });
+
+              const shortenedLinks: string[] =
+                shortenerResponse.data?.shortUrls ?? [];
+
+              if (shortenedLinks.length === 0) {
+                shortenedLinks.push(...deeplinks);
+              }
+
+              const linkMap = new Map<string, string>();
+              deeplinks.forEach((original, i) => {
+                if (shortenedLinks[i]) {
+                  linkMap.set(original, shortenedLinks[i]);
+                } else {
+                  linkMap.set(original, original);
+                }
+              });
+
+              Object.values(itinerariesObj).forEach((itinerary: any) => {
+                itinerary?.pricingOptions?.forEach((option: any) => {
+                  option?.items?.forEach((item: any) => {
+                    if (item?.deepLink && linkMap.has(item.deepLink)) {
+                      item.deepLink = linkMap.get(item.deepLink);
+                    }
+                  });
+                });
+              });
+            } catch (error) {
+              console.error("Error shortening links:", error);
+            }
+          } else {
+            console.log("No deeplinks found to shorten.");
+          }
+
+          return res.status(response.status).json(data);
         } catch (err: unknown) {
           handleApiError(
             err,
