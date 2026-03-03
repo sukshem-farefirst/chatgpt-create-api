@@ -6,20 +6,17 @@ import { Request, Response } from "express";
 
 let app: ReturnType<typeof createExpressApp> | undefined;
 
-export const ffFunApi = onRequest(
+export const ffChatBot = onRequest(
   {
     memory: "512MiB",
     cpu: 1,
     timeoutSeconds: 90,
     minInstances: 0, //If colds starts, set 1 instance for warm start
-    maxInstances: 3000,
+    maxInstances: 1000,
     concurrency: 20,
     secrets: [
       secrets.skyscannerApiKey,
       secrets.internalProxyApiKey,
-      secrets.travelpayoutApiKey,
-      secrets.travelpayoutMarker,
-      secrets.travelpayoutHost,
     ],
   },
   (req: Request, res: Response) => {

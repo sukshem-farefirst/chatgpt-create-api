@@ -9,7 +9,7 @@ import { handleApiError } from "../../../../../utils/handleApiError";
 let flightCreateStatic: Record<string, any> | null = null;
 const setupFlightCreateRoute = (
   router: Router,
-  secrets: RuntimeSecrets
+  secrets: RuntimeSecrets,
 ): void => {
   router.post(
     "/v3/flights/live/search/create",
@@ -35,17 +35,20 @@ const setupFlightCreateRoute = (
               headers: {
                 [HEADERS.SKYSCANNER_API_KEY]: secrets.skyscannerApiKey,
               },
-            }
+            },
           );
 
           res.status(response.status).json(response.data);
+
+          console.log(response.data);
+          
           return;
         } catch (err: unknown) {
           handleApiError(
             err,
             req,
             res,
-            "Skyscanner flights live create error:"
+            "Skyscanner flights live create error:",
           );
           return;
         }
@@ -64,7 +67,7 @@ const setupFlightCreateRoute = (
           return;
         }
       }
-    }
+    },
   );
 };
 
